@@ -17,6 +17,8 @@ use Spryker\Zed\SecurityMerchantPortalGui\Communication\Authenticator\MerchantLo
 use Spryker\Zed\SecurityMerchantPortalGui\Communication\Badge\MultiFactorAuthBadge;
 use Spryker\Zed\SecurityMerchantPortalGui\Communication\Builder\OptionsBuilder;
 use Spryker\Zed\SecurityMerchantPortalGui\Communication\Builder\OptionsBuilderInterface;
+use Spryker\Zed\SecurityMerchantPortalGui\Communication\Canceller\PendingMultiFactorAuthCanceller;
+use Spryker\Zed\SecurityMerchantPortalGui\Communication\Canceller\PendingMultiFactorAuthCancellerInterface;
 use Spryker\Zed\SecurityMerchantPortalGui\Communication\Checker\LastVisitedPageUrlChecker;
 use Spryker\Zed\SecurityMerchantPortalGui\Communication\Checker\LastVisitedPageUrlCheckerInterface;
 use Spryker\Zed\SecurityMerchantPortalGui\Communication\EventSubscriber\LastVisitedPageEventSubscriber;
@@ -235,6 +237,14 @@ class SecurityMerchantPortalGuiCommunicationFactory extends AbstractCommunicatio
     public function getSessionClient(): SecurityMerchantPortalGuiToSessionClientInterface
     {
         return $this->getProvidedDependency(SecurityMerchantPortalGuiDependencyProvider::CLIENT_SESSION);
+    }
+
+    public function createPendingMultiFactorAuthCanceller(): PendingMultiFactorAuthCancellerInterface
+    {
+        return new PendingMultiFactorAuthCanceller(
+            $this->getTokenStorageService(),
+            $this->getSessionClient(),
+        );
     }
 
     public function getZedUiFactory(): ZedUiFactoryInterface
