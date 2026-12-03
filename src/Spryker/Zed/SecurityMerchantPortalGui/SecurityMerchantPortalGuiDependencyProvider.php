@@ -214,6 +214,8 @@ class SecurityMerchantPortalGuiDependencyProvider extends AbstractBundleDependen
     }
 
     /**
+     * @api
+     *
      * @return array<\Spryker\Zed\SecurityMerchantPortalGuiExtension\Dependency\Plugin\MerchantUserLoginRestrictionPluginInterface>
      */
     protected function getMerchantUserLoginRestrictionPlugins(): array
@@ -222,6 +224,8 @@ class SecurityMerchantPortalGuiDependencyProvider extends AbstractBundleDependen
     }
 
     /**
+     * @api
+     *
      * @return array<\Spryker\Zed\SecurityMerchantPortalGuiExtension\Dependency\Plugin\MerchantUserCriteriaExpanderPluginInterface>
      */
     protected function getMerchantUserCriteriaExpanderPlugins(): array
@@ -257,6 +261,8 @@ class SecurityMerchantPortalGuiDependencyProvider extends AbstractBundleDependen
     }
 
     /**
+     * @api
+     *
      * @return array<\Spryker\Zed\SecurityMerchantPortalGuiExtension\Dependency\Plugin\AuthenticationHandlerPluginInterface>
      */
     protected function getMerchantUserAuthenticationHandlerPlugins(): array
@@ -294,6 +300,8 @@ class SecurityMerchantPortalGuiDependencyProvider extends AbstractBundleDependen
     }
 
     /**
+     * @api
+     *
      * @return array<\Spryker\Zed\SecurityMerchantPortalGuiExtension\Dependency\Plugin\MerchantPortalUserRedirectStrategyPluginInterface>
      */
     protected function getMerchantPortalUserRedirectStrategyPlugins(): array
@@ -320,6 +328,8 @@ class SecurityMerchantPortalGuiDependencyProvider extends AbstractBundleDependen
     }
 
     /**
+     * @api
+     *
      * @return array<\Spryker\Zed\SecurityMerchantPortalGuiExtension\Dependency\Plugin\MerchantUserAuthenticationLinkPluginInterface>
      */
     protected function getMerchantPortalAuthenticationLinkPlugins(): array
@@ -337,6 +347,8 @@ class SecurityMerchantPortalGuiDependencyProvider extends AbstractBundleDependen
     }
 
     /**
+     * @api
+     *
      * @return array<\Spryker\Zed\SecurityMerchantPortalGuiExtension\Dependency\Plugin\OauthMerchantUserClientStrategyPluginInterface>
      */
     protected function getOauthMerchantUserClientStrategyPlugins(): array
@@ -354,6 +366,8 @@ class SecurityMerchantPortalGuiDependencyProvider extends AbstractBundleDependen
     }
 
     /**
+     * @api
+     *
      * @return array<\Spryker\Zed\SecurityMerchantPortalGuiExtension\Dependency\Plugin\OauthMerchantUserAuthenticationStrategyPluginInterface>
      */
     protected function getOauthMerchantUserAuthenticationStrategyPlugins(): array
@@ -371,6 +385,8 @@ class SecurityMerchantPortalGuiDependencyProvider extends AbstractBundleDependen
     }
 
     /**
+     * @api
+     *
      * @return array<\Spryker\Zed\SecurityMerchantPortalGuiExtension\Dependency\Plugin\OauthMerchantUserPostResolvePluginInterface>
      */
     protected function getOauthMerchantUserPostResolvePlugins(): array
@@ -388,6 +404,8 @@ class SecurityMerchantPortalGuiDependencyProvider extends AbstractBundleDependen
     }
 
     /**
+     * @api
+     *
      * @return array<\Spryker\Zed\SecurityMerchantPortalGuiExtension\Dependency\Plugin\OauthMerchantUserRestrictionPluginInterface>
      */
     protected function getOauthMerchantUserRestrictionPlugins(): array
@@ -405,6 +423,8 @@ class SecurityMerchantPortalGuiDependencyProvider extends AbstractBundleDependen
     }
 
     /**
+     * @api
+     *
      * @return list<\Spryker\Zed\SecurityMerchantPortalGuiExtension\Dependency\Plugin\MerchantPortalLoginFormExpanderPluginInterface>
      */
     protected function getMerchantPortalLoginFormExpanderPlugins(): array
