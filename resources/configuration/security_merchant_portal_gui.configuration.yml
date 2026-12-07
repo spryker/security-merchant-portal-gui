@@ -1,0 +1,74 @@
+# yaml-language-server: $schema=../../../Configuration/resources/configuration/configuration-schema-v1.json
+features:
+    - key: security
+      name: Security
+      description: Protection of the login forms, password reset forms and API endpoints of the Storefront, Back Office and Merchant Portal.
+      enabled: true
+      order: 90
+      tabs:
+          - key: password_reset
+            name: Password Reset
+            description: How many password reset requests one email address can make before no more reset mails are sent for a time.
+            enabled: true
+            order: 30
+            groups:
+                - key: user
+                  name: User Accounts
+                  description: Back Office and Merchant Portal accounts. The Back Office and the Merchant Portal password reset forms count the requests for one email address together.
+                  enabled: true
+                  order: 10
+                  scopes:
+                      - global
+                  settings:
+                      - key: number_of_requests
+                        name: Requests per Email Address
+                        description: Password reset requests for one email address, from any IP address and from the Back Office and the Merchant Portal together, after which no reset mail is sent until the counting window ends. Requests for an email address without an account are also counted. A whole number from 1 to 100.
+                        type: integer
+                        default_value: 3
+                        enabled: true
+                        secret: false
+                        storefront: false
+                        order: 0
+                        scopes:
+                            - global
+                        constraints:
+                            - type: required
+                              message: Enter a whole number from 1 to 100.
+                            - type: regex
+                              message: Enter a whole number from 1 to 100.
+                              options:
+                                  pattern: '^[0-9]+$'
+                            - type: min
+                              message: Enter a whole number from 1 to 100.
+                              options:
+                                  min: 1
+                            - type: max
+                              message: Enter a whole number from 1 to 100.
+                              options:
+                                  max: 100
+                      - key: counting_window
+                        name: Counting Window (Minutes)
+                        description: Minutes in which the password reset requests for one email address are counted, starting with the first one. A whole number from 1 to 1440.
+                        type: integer
+                        default_value: 15
+                        enabled: true
+                        secret: false
+                        storefront: false
+                        order: 10
+                        scopes:
+                            - global
+                        constraints:
+                            - type: required
+                              message: Enter a whole number from 1 to 1440.
+                            - type: regex
+                              message: Enter a whole number from 1 to 1440.
+                              options:
+                                  pattern: '^[0-9]+$'
+                            - type: min
+                              message: Enter a whole number from 1 to 1440.
+                              options:
+                                  min: 1
+                            - type: max
+                              message: Enter a whole number from 1 to 1440.
+                              options:
+                                  max: 1440

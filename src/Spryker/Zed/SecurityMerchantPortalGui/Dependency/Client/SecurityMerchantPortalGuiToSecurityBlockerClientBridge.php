@@ -7,6 +7,8 @@
 
 namespace Spryker\Zed\SecurityMerchantPortalGui\Dependency\Client;
 
+use Generated\Shared\Transfer\SecurityCheckAttemptContextTransfer;
+use Generated\Shared\Transfer\SecurityCheckAttemptResponseTransfer;
 use Generated\Shared\Transfer\SecurityCheckAuthContextTransfer;
 use Generated\Shared\Transfer\SecurityCheckAuthResponseTransfer;
 
@@ -33,5 +35,10 @@ class SecurityMerchantPortalGuiToSecurityBlockerClientBridge implements Security
     public function isAccountBlocked(SecurityCheckAuthContextTransfer $securityCheckAuthContextTransfer): SecurityCheckAuthResponseTransfer
     {
         return $this->securityBlockerClient->isAccountBlocked($securityCheckAuthContextTransfer);
+    }
+
+    public function incrementAttemptCount(SecurityCheckAttemptContextTransfer $securityCheckAttemptContextTransfer): SecurityCheckAttemptResponseTransfer
+    {
+        return $this->securityBlockerClient->incrementAttemptCount($securityCheckAttemptContextTransfer);
     }
 }

@@ -30,6 +30,8 @@ class PasswordController extends AbstractController
      */
     protected const MESSAGE_USER_REQUEST_PASSWORD_SUCCESS = 'If there is an account associated with this email, you will receive an Email with further instructions.';
 
+    protected const string MESSAGE_PASSWORD_RESET_REQUEST_LIMIT_REACHED = 'Too many password reset requests. Please try again later.';
+
     /**
      * @uses \Spryker\Zed\MerchantUser\Business\Updater\MerchantUserUpdater::RESET_RASSWORD_PATH
      *
@@ -119,6 +121,19 @@ class PasswordController extends AbstractController
 
         if ($resetRequestForm->isSubmitted() && $resetRequestForm->isValid()) {
             $formData = $resetRequestForm->getData();
+
+            $isPasswordResetRequestReserved = $this->getFactory()
+                ->createPasswordResetRequestLimiter()
+                ->reserveRequest((string)$formData[MerchantResetPasswordRequestForm::FIELD_EMAIL]);
+
+            if (!$isPasswordResetRequestReserved) {
+                $this->addErrorMessage(static::MESSAGE_PASSWORD_RESET_REQUEST_LIMIT_REACHED);
+                $this->getFactory()->createAuditLogger()->addPasswordResetRequestedAuditLog();
+
+                return $this->viewResponse([
+                    'form' => $resetRequestForm->createView(),
+                ]);
+            }
 
             $merchantUser = $this->getFactory()
                 ->getMerchantUserFacade()

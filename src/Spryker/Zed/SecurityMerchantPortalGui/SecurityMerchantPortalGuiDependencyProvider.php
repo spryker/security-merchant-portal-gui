@@ -104,6 +104,8 @@ class SecurityMerchantPortalGuiDependencyProvider extends AbstractBundleDependen
 
     public const string PLUGINS_MERCHANT_PORTAL_LOGIN_FORM_EXPANDER = 'PLUGINS_MERCHANT_PORTAL_LOGIN_FORM_EXPANDER';
 
+    public const string PLUGINS_MERCHANT_PORTAL_PASSWORD_RESET_REQUEST_FORM_EXPANDER = 'PLUGINS_MERCHANT_PORTAL_PASSWORD_RESET_REQUEST_FORM_EXPANDER';
+
     public function provideCommunicationLayerDependencies(Container $container): Container
     {
         $container = parent::provideCommunicationLayerDependencies($container);
@@ -129,6 +131,7 @@ class SecurityMerchantPortalGuiDependencyProvider extends AbstractBundleDependen
         $container = $this->addOauthMerchantUserPostResolvePlugins($container);
         $container = $this->addOauthMerchantUserRestrictionPlugins($container);
         $container = $this->addMerchantPortalLoginFormExpanderPlugins($container);
+        $container = $this->addMerchantPortalPasswordResetRequestFormExpanderPlugins($container);
 
         return $container;
     }
@@ -428,6 +431,25 @@ class SecurityMerchantPortalGuiDependencyProvider extends AbstractBundleDependen
      * @return list<\Spryker\Zed\SecurityMerchantPortalGuiExtension\Dependency\Plugin\MerchantPortalLoginFormExpanderPluginInterface>
      */
     protected function getMerchantPortalLoginFormExpanderPlugins(): array
+    {
+        return [];
+    }
+
+    protected function addMerchantPortalPasswordResetRequestFormExpanderPlugins(Container $container): Container
+    {
+        $container->set(static::PLUGINS_MERCHANT_PORTAL_PASSWORD_RESET_REQUEST_FORM_EXPANDER, function () {
+            return $this->getMerchantPortalPasswordResetRequestFormExpanderPlugins();
+        });
+
+        return $container;
+    }
+
+    /**
+     * @api
+     *
+     * @return list<\Spryker\Zed\SecurityMerchantPortalGuiExtension\Dependency\Plugin\MerchantPortalPasswordResetRequestFormExpanderPluginInterface>
+     */
+    protected function getMerchantPortalPasswordResetRequestFormExpanderPlugins(): array
     {
         return [];
     }

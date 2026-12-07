@@ -79,6 +79,16 @@ class SecurityMerchantPortalGuiConfig extends AbstractBundleConfig
      */
     protected const PASSWORD_VALIDATION_MESSAGE = 'Your password must include at least one uppercase letter, one lowercase letter, one number, and one special character from the following list: !@#$%^&*()_-+=[]{}|;:<>.,/?\~. Non-Latin and other special characters are not allowed.';
 
+    protected const int PASSWORD_RESET_REQUEST_ATTEMPT_LIMIT = 3;
+
+    protected const int PASSWORD_RESET_REQUEST_COUNTING_WINDOW_MINUTES = 15;
+
+    protected const int SECONDS_PER_MINUTE = 60;
+
+    protected const string CONFIGURATION_KEY_PASSWORD_RESET_NUMBER_OF_REQUESTS = 'security:password_reset:user:number_of_requests';
+
+    protected const string CONFIGURATION_KEY_PASSWORD_RESET_COUNTING_WINDOW = 'security:password_reset:user:counting_window';
+
     /**
      * Specification:
      * - Checks if the security blocker is enabled.
@@ -253,5 +263,37 @@ class SecurityMerchantPortalGuiConfig extends AbstractBundleConfig
     public function getLastVisitedPageCookieExpires(): int
     {
         return 0;
+    }
+
+    /**
+     * Specification:
+     * - Returns the maximum number of password reset requests per email address in one fixed window.
+     * - Counts every request for the email address, from every IP address, also for an email address without an account.
+     * - Shares the counter with the Back Office password reset request, because both reset the same user account. The limit is per email address, not per application.
+     * - The window starts at the first request and ends after `getPasswordResetRequestAttemptLimitTtl()` seconds.
+     * - Reads the `security:password_reset:user:number_of_requests` Back Office setting (Security > Password Reset).
+     * - Returns `3` when the setting has no value.
+     * - Returns `0` when no limit is applied. A negative value also disables the limit.
+     * - The limit applies only when `isMerchantPortalSecurityBlockerEnabled()` returns `true`.
+     *
+     * @api
+     */
+    public function getPasswordResetRequestAttemptLimit(): int
+    {
+        return (int)$this->getModuleConfig(static::CONFIGURATION_KEY_PASSWORD_RESET_NUMBER_OF_REQUESTS, static::PASSWORD_RESET_REQUEST_ATTEMPT_LIMIT);
+    }
+
+    /**
+     * Specification:
+     * - Returns the length of the password reset request limit window in seconds, counted from the first request in the window.
+     * - Reads the `security:password_reset:user:counting_window` Back Office setting (Security > Password Reset) in minutes.
+     * - Returns `900` seconds when the setting has no value.
+     * - A value below `60` is raised to `60` seconds by `SecurityBlockerClient::incrementAttemptCount()`.
+     *
+     * @api
+     */
+    public function getPasswordResetRequestAttemptLimitTtl(): int
+    {
+        return (int)$this->getModuleConfig(static::CONFIGURATION_KEY_PASSWORD_RESET_COUNTING_WINDOW, static::PASSWORD_RESET_REQUEST_COUNTING_WINDOW_MINUTES) * static::SECONDS_PER_MINUTE;
     }
 }

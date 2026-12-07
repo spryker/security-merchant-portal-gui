@@ -8,10 +8,12 @@
 namespace SprykerTest\Zed\SecurityMerchantPortalGui\Communication\Controller;
 
 use Codeception\Test\Unit;
+use Generated\Shared\Transfer\MerchantUserTransfer;
 use Psr\Log\LoggerInterface;
 use Spryker\Zed\SecurityMerchantPortalGui\Communication\Controller\PasswordController;
 use Spryker\Zed\SecurityMerchantPortalGui\Communication\Form\MerchantResetPasswordForm;
 use Spryker\Zed\SecurityMerchantPortalGui\Communication\Form\MerchantResetPasswordRequestForm;
+use Spryker\Zed\SecurityMerchantPortalGui\Communication\Limiter\PasswordResetRequestLimiterInterface;
 use Spryker\Zed\SecurityMerchantPortalGui\Communication\Logger\AuditLogger;
 use Spryker\Zed\SecurityMerchantPortalGui\Communication\SecurityMerchantPortalGuiCommunicationFactory;
 use Spryker\Zed\SecurityMerchantPortalGui\Dependency\Facade\SecurityMerchantPortalGuiToMerchantUserFacadeBridge;
@@ -33,6 +35,34 @@ use Symfony\Component\HttpFoundation\Request;
  */
 class PasswordControllerTest extends Unit
 {
+    public function testResetRequestActionDoesNotRequestPasswordResetWhenEmailLimitIsReached(): void
+    {
+        // Arrange
+        $merchantUserFacadeMock = $this->getMerchantUserFacadeMock();
+        $passwordController = $this->getPasswordControllerWithEmailLimitMock(true, $merchantUserFacadeMock);
+
+        // Assert
+        $merchantUserFacadeMock->expects($this->never())->method('requestPasswordReset');
+        $passwordController->expects($this->never())->method('addSuccessMessage');
+        $passwordController->expects($this->once())->method('addErrorMessage')->with('Too many password reset requests. Please try again later.');
+
+        // Act
+        $passwordController->resetRequestAction(new Request());
+    }
+
+    public function testResetRequestActionRequestsPasswordResetWhenEmailLimitIsNotReached(): void
+    {
+        // Arrange
+        $merchantUserFacadeMock = $this->getMerchantUserFacadeMock();
+        $passwordController = $this->getPasswordControllerWithEmailLimitMock(false, $merchantUserFacadeMock);
+
+        // Assert
+        $merchantUserFacadeMock->expects($this->once())->method('requestPasswordReset');
+
+        // Act
+        $passwordController->resetRequestAction(new Request());
+    }
+
     public function testResetRequestActionAddsPasswordResetRequestedAuditLog(): void
     {
         // Arrange
@@ -74,6 +104,44 @@ class PasswordControllerTest extends Unit
         return $passwordControllerMock;
     }
 
+    protected function createReservingPasswordResetRequestLimiterMock(): PasswordResetRequestLimiterInterface
+    {
+        $passwordResetRequestLimiterMock = $this->createMock(PasswordResetRequestLimiterInterface::class);
+        $passwordResetRequestLimiterMock->method('reserveRequest')->willReturn(true);
+
+        return $passwordResetRequestLimiterMock;
+    }
+
+    /**
+     * @return \Spryker\Zed\SecurityMerchantPortalGui\Communication\Controller\PasswordController|\PHPUnit\Framework\MockObject\MockObject
+     */
+    protected function getPasswordControllerWithEmailLimitMock(
+        bool $isLimitReached,
+        SecurityMerchantPortalGuiToMerchantUserFacadeBridge $merchantUserFacadeMock
+    ): PasswordController {
+        $merchantUserFacadeMock->method('findMerchantUser')->willReturn(new MerchantUserTransfer());
+
+        $passwordResetRequestLimiterMock = $this->createMock(PasswordResetRequestLimiterInterface::class);
+        $passwordResetRequestLimiterMock->method('reserveRequest')->willReturn(!$isLimitReached);
+
+        $factoryMock = $this->createMock(SecurityMerchantPortalGuiCommunicationFactory::class);
+        $factoryMock->method('createResetPasswordRequestForm')->willReturn($this->getFormMock());
+        $factoryMock->method('createAuditLogger')->willReturn($this->createMock(AuditLogger::class));
+        $factoryMock->method('getMerchantUserFacade')->willReturn($merchantUserFacadeMock);
+        $factoryMock->method('createPasswordResetRequestLimiter')->willReturn($passwordResetRequestLimiterMock);
+
+        $passwordControllerMock = $this->getMockBuilder(PasswordController::class)
+            ->onlyMethods(['getFactory', 'isPasswordResetBlocked', 'incrementPasswordResetBlocker', 'addSuccessMessage', 'addErrorMessage', 'viewResponse'])
+            ->getMock();
+        $passwordControllerMock->method('getFactory')->willReturn($factoryMock);
+        $passwordControllerMock->method('isPasswordResetBlocked')->willReturn(false);
+        $passwordControllerMock->method('addSuccessMessage')->willReturn($passwordControllerMock);
+        $passwordControllerMock->method('addErrorMessage')->willReturn($passwordControllerMock);
+        $passwordControllerMock->method('viewResponse')->willReturn([]);
+
+        return $passwordControllerMock;
+    }
+
     /**
      * @return \Spryker\Zed\SecurityMerchantPortalGui\Communication\SecurityMerchantPortalGuiCommunicationFactory|\PHPUnit\Framework\MockObject\MockObject
      */
@@ -88,6 +156,8 @@ class PasswordControllerTest extends Unit
             ->willReturn($this->getFormMock());
         $securityMerchantPortalGuiCommunicationFactoryMock->method('createAuditLogger')
             ->willReturn($this->getAuditLoggerMock($expectedAuditLogMessage));
+        $securityMerchantPortalGuiCommunicationFactoryMock->method('createPasswordResetRequestLimiter')
+            ->willReturn($this->createReservingPasswordResetRequestLimiterMock());
         $securityMerchantPortalGuiCommunicationFactoryMock->method('getMerchantUserFacade')
             ->willReturn($this->getMerchantUserFacadeMock());
         $securityMerchantPortalGuiCommunicationFactoryMock->method('getConfig')

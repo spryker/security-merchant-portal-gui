@@ -27,6 +27,8 @@ use Spryker\Zed\SecurityMerchantPortalGui\Communication\Expander\SecurityBuilder
 use Spryker\Zed\SecurityMerchantPortalGui\Communication\Form\MerchantLoginForm;
 use Spryker\Zed\SecurityMerchantPortalGui\Communication\Form\MerchantResetPasswordForm;
 use Spryker\Zed\SecurityMerchantPortalGui\Communication\Form\MerchantResetPasswordRequestForm;
+use Spryker\Zed\SecurityMerchantPortalGui\Communication\Limiter\PasswordResetRequestLimiter;
+use Spryker\Zed\SecurityMerchantPortalGui\Communication\Limiter\PasswordResetRequestLimiterInterface;
 use Spryker\Zed\SecurityMerchantPortalGui\Communication\Logger\AuditLogger;
 use Spryker\Zed\SecurityMerchantPortalGui\Communication\Logger\AuditLoggerInterface;
 use Spryker\Zed\SecurityMerchantPortalGui\Communication\Oauth\Authenticator\OauthMerchantPortalTokenAuthenticator;
@@ -73,6 +75,7 @@ use Symfony\Component\Security\Http\Authenticator\AuthenticatorInterface;
 
 /**
  * @method \Spryker\Zed\SecurityMerchantPortalGui\SecurityMerchantPortalGuiConfig getConfig()
+ * @SuppressWarnings("PHPMD.ExcessiveClassComplexity")
  */
 class SecurityMerchantPortalGuiCommunicationFactory extends AbstractCommunicationFactory
 {
@@ -268,6 +271,14 @@ class SecurityMerchantPortalGuiCommunicationFactory extends AbstractCommunicatio
         );
     }
 
+    public function createPasswordResetRequestLimiter(): PasswordResetRequestLimiterInterface
+    {
+        return new PasswordResetRequestLimiter(
+            $this->getSecurityBlockerClient(),
+            $this->getConfig(),
+        );
+    }
+
     /**
      * @return \Spryker\Shared\Kernel\StrategyResolverInterface<\Spryker\Zed\SecurityMerchantPortalGui\Communication\Storage\LastVisitedPageStorageInterface>
      */
@@ -414,5 +425,13 @@ class SecurityMerchantPortalGuiCommunicationFactory extends AbstractCommunicatio
     public function getMerchantPortalLoginFormExpanderPlugins(): array
     {
         return $this->getProvidedDependency(SecurityMerchantPortalGuiDependencyProvider::PLUGINS_MERCHANT_PORTAL_LOGIN_FORM_EXPANDER);
+    }
+
+    /**
+     * @return list<\Spryker\Zed\SecurityMerchantPortalGuiExtension\Dependency\Plugin\MerchantPortalPasswordResetRequestFormExpanderPluginInterface>
+     */
+    public function getMerchantPortalPasswordResetRequestFormExpanderPlugins(): array
+    {
+        return $this->getProvidedDependency(SecurityMerchantPortalGuiDependencyProvider::PLUGINS_MERCHANT_PORTAL_PASSWORD_RESET_REQUEST_FORM_EXPANDER);
     }
 }

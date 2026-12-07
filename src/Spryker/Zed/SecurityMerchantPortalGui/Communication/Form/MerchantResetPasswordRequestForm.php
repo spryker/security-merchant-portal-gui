@@ -66,8 +66,24 @@ class MerchantResetPasswordRequestForm extends AbstractType
      */
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        $this->addEmailField($builder)
-            ->addSubmitField($builder);
+        $this->addEmailField($builder);
+        $this->executeMerchantPortalPasswordResetRequestFormExpanderPlugins($builder, $options);
+        $this->addSubmitField($builder);
+    }
+
+    /**
+     * @param \Symfony\Component\Form\FormBuilderInterface<mixed> $builder
+     * @param array<string, mixed> $options
+     *
+     * @return \Symfony\Component\Form\FormBuilderInterface<mixed>
+     */
+    protected function executeMerchantPortalPasswordResetRequestFormExpanderPlugins(FormBuilderInterface $builder, array $options): FormBuilderInterface
+    {
+        foreach ($this->getFactory()->getMerchantPortalPasswordResetRequestFormExpanderPlugins() as $merchantPortalPasswordResetRequestFormExpanderPlugin) {
+            $builder = $merchantPortalPasswordResetRequestFormExpanderPlugin->expand($builder, $options);
+        }
+
+        return $builder;
     }
 
     public function getBlockPrefix(): string
